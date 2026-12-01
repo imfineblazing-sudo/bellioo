@@ -1,0 +1,1499 @@
+// ═══════════════════════════════════════════
+//  bellio — THEMED EDITION 🍊🌲
+//  Responsive Cards • Interactive Schedule + Reminders + i18n
+//  made by saint
+// ═══════════════════════════════════════════
+
+const FAKE_NOW = null;
+
+// ───────── THEMES ─────────
+
+const THEMES = {
+  orange: {
+    id: "orange", name: "Orange", emoji: "🍊",
+    accent: "#FF9F43", amber: "#FFC078", peach: "#FFD0A0",
+    bg: "#0D0C0B", panel: "#1B1713", muted: "#A69A8D",
+    widgetBg: ["#302014", "#17110D", "#0B0B0D"],
+    cardBg: "linear-gradient(145deg, #292019, #17120F 65%, #100E0C)",
+    currentCardBg: "linear-gradient(145deg, #382519, #1C1510 65%, #100E0C)",
+    barBg: "linear-gradient(90deg, #FF922B, #FFD0A0)",
+    countdown: "#FFB66D", signature: "#BBA18A", doneEmoji: "🍊"
+  },
+  forest: {
+    id: "forest", name: "Forest Green", emoji: "🌲",
+    accent: "#6F9B7A", amber: "#DCE5DE", peach: "#AABBB1",
+    bg: "#0B1511", panel: "#14231B", muted: "#AABBB1",
+    widgetBg: ["#1A3325", "#102018", "#080F0C"],
+    cardBg: "linear-gradient(145deg, #1B3025, #122219 65%, #0B1511)",
+    currentCardBg: "linear-gradient(145deg, #254332, #14271C 65%, #0B1511)",
+    barBg: "linear-gradient(90deg, #6F9B7A, #DCE5DE)",
+    countdown: "#DCE5DE", signature: "#DCE5DE", doneEmoji: "🌲"
+  }
+};
+
+function getTheme(id) {
+  return THEMES[id] || THEMES.orange;
+}
+
+// ───────── LOCALIZATION (UK / EN) ─────────
+
+const I18N = {
+  uk: {
+    now: "Зараз",
+    brk: "Перерва",
+    first: "Перший урок",
+    over: "Уроки закінчились",
+    done: "Готово",
+    off: "Вихідний",
+    next: "Далі",
+    last: "Останній урок 🏁",
+    tomorrow: "Завтра",
+    toEnd: "до кінця уроку",
+    toStart: "до початку",
+    noLessons: "Немає уроків",
+    tapToSetup: "Натисни щоб налаштувати",
+    noNextLessons: "Немає наступних уроків",
+    atTime: "о",
+    lessonWord: "урок",
+    nextLessonWord: "далі {n} урок",
+    roomPrefix: "каб. ",
+    gym: "спортзал",
+    day: ["Неділя", "Понеділок", "Вівторок", "Середа", "Четвер", "П’ятниця", "Субота"],
+    dayIn: ["У неділю", "У понеділок", "У вівторок", "У середу", "У четвер", "У п’ятницю", "У суботу"],
+    mon: ["січ.", "лют.", "бер.", "квіт.", "трав.", "черв.", "лип.", "серп.", "вер.", "жовт.", "лист.", "груд."],
+    ui: {
+      tabSchedule: "Розклад",
+      tabSettings: "⚙️ Налаштувати",
+      secThemeLang: "1. Тема та мова",
+      langLabel: "Мова / Language",
+      secBells: "2. Час дзвінків",
+      secLessons: "3. Уроки по днях",
+      secReminders: "4. Нагадування (автобус, їдальня тощо)",
+      addReminder: "+ Додати нагадування",
+      saveBtn: "Зберегти та оновити сповіщення",
+      savedBanner: "✓ Підготовлено до збереження! Закрий вікно зверху (✕), щоб записати зміни й запланувати сповіщення.",
+      hint: "Сповіщення плануються на сьогодні зі звуком/вібрацією для активних днів. Для щоденного автозапуску додай скрипт у Команди (Shortcuts) → Автоматизація за часом.",
+      statusNow: "ЗАРАЗ",
+      statusNext: "НАСТУПНИЙ УРОК",
+      statusPast: "ЗАВЕРШЕНО",
+      statusUpcoming: "ПОПЕРЕДУ",
+      minToEnd: "{m} хв до кінця уроку",
+      minToStart: "{m} хв до початку",
+      finished: "Урок завершено",
+      upcomingHeading: "НАСТУПНІ",
+      noReminders: "Нагадувань ще немає. Натисни \"+ Додати нагадування\".",
+      remTitlePh: "Назва (напр. Автобус)",
+      subjPh: "Предмет",
+      roomPh: "Кабінет",
+      on: "Увімк",
+      off: "Вимк",
+      dow: [
+        { d: 1, lbl: "Пн" },
+        { d: 2, lbl: "Вт" },
+        { d: 3, lbl: "Ср" },
+        { d: 4, lbl: "Чт" },
+        { d: 5, lbl: "Пт" },
+        { d: 6, lbl: "Сб" },
+        { d: 0, lbl: "Нд" }
+      ],
+      weekDaysShort: ["Пн", "Вт", "Ср", "Чт", "Пт"],
+      notifBody: "Час: {time} • bellio",
+      savedAlertTitle: "bellio",
+      savedAlertMsg: "Налаштування та сповіщення збережено!",
+      errAlertTitle: "Помилка",
+      errAlertMsg: "Не вдалося зберегти налаштування.",
+      defaultRemTitle: "Нове нагадування"
+    }
+  },
+  en: {
+    now: "Now",
+    brk: "Break",
+    first: "First lesson",
+    over: "Classes finished",
+    done: "Done",
+    off: "Day off",
+    next: "Next",
+    last: "Last lesson 🏁",
+    tomorrow: "Tomorrow",
+    toEnd: "left in class",
+    toStart: "until start",
+    noLessons: "No classes",
+    tapToSetup: "Tap to configure",
+    noNextLessons: "No upcoming classes",
+    atTime: "at",
+    lessonWord: "class",
+    nextLessonWord: "next class #{n}",
+    roomPrefix: "rm. ",
+    gym: "gym",
+    day: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    dayIn: ["on Sunday", "on Monday", "on Tuesday", "on Wednesday", "on Thursday", "on Friday", "on Saturday"],
+    mon: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    ui: {
+      tabSchedule: "Schedule",
+      tabSettings: "⚙️ Settings",
+      secThemeLang: "1. Theme & Language",
+      langLabel: "Language / Мова",
+      secBells: "2. Bell Schedule",
+      secLessons: "3. Classes by Day",
+      secReminders: "4. Reminders (bus, cafeteria, etc.)",
+      addReminder: "+ Add Reminder",
+      saveBtn: "Save & Update Notifications",
+      savedBanner: "✓ Ready to save! Close the sheet at the top (✕) to apply changes and schedule notifications.",
+      hint: "Notifications with sound/haptics are scheduled for today on active days. For daily auto-scheduling, run this script via Shortcuts → Time of Day Automation.",
+      statusNow: "NOW",
+      statusNext: "NEXT CLASS",
+      statusPast: "FINISHED",
+      statusUpcoming: "UPCOMING",
+      minToEnd: "{m} min left in class",
+      minToStart: "{m} min until start",
+      finished: "Class finished",
+      upcomingHeading: "UPCOMING",
+      noReminders: "No reminders yet. Tap \"+ Add Reminder\".",
+      remTitlePh: "Title (e.g. Bus arrival)",
+      subjPh: "Subject",
+      roomPh: "Room",
+      on: "On",
+      off: "Off",
+      dow: [
+        { d: 1, lbl: "Mon" },
+        { d: 2, lbl: "Tue" },
+        { d: 3, lbl: "Wed" },
+        { d: 4, lbl: "Thu" },
+        { d: 5, lbl: "Fri" },
+        { d: 6, lbl: "Sat" },
+        { d: 0, lbl: "Sun" }
+      ],
+      weekDaysShort: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      notifBody: "Time: {time} • bellio",
+      savedAlertTitle: "bellio",
+      savedAlertMsg: "Settings and notifications saved!",
+      errAlertTitle: "Error",
+      errAlertMsg: "Could not save settings.",
+      defaultRemTitle: "New reminder"
+    }
+  }
+};
+
+function getLang(id) {
+  return id === "en" ? "en" : "uk";
+}
+
+function getDict(lang) {
+  return I18N[getLang(lang)];
+}
+
+// ───────── DEFAULT CONFIG ─────────
+
+const DEFAULT_CONFIG = {
+  lang: "uk",
+  theme: "orange",
+  bells: [
+    ["08:15", "09:00"], ["09:10", "09:55"],
+    ["10:10", "10:55"], ["11:10", "11:55"],
+    ["12:10", "12:55"], ["13:10", "13:55"],
+    ["14:05", "14:50"]
+  ],
+  subj: {
+    "Укр. літ.": ["📖"],
+    "Укр. мова": ["✏️"],
+    "Історія України": ["🏰"],
+    "Всесвітня історія": ["🌍"],
+    "Фізика": ["⚛️"],
+    "Зарубіжна літ.": ["📚"],
+    "Англ. мова": ["🇬🇧"],
+    "Франц. мова": ["🇫🇷"],
+    "Алгебра": ["➗"],
+    "Геометрія": ["📐"],
+    "Географія": ["🧭"],
+    "ЗБД": ["🛡️"],
+    "Інформатика": ["💻"],
+    "Хімія": ["🧪"],
+    "Біологія": ["🌿"],
+    "Фізкультура": ["🏃"],
+    "Технології": ["🛠️"],
+    "Мистецтво": ["🎵"]
+  },
+  week: [
+    [
+      ["Укр. літ.", "фізики"], ["Укр. мова", "?"],
+      ["Історія України", "історії"], ["Всесвітня історія", "історії"],
+      ["Фізика", "фізики"], ["Фізика", "фізики"],
+      ["Зарубіжна літ.", "заруб."]
+    ],
+    [
+      ["Англ. мова", "технол."], ["Англ. мова", "технол."],
+      ["Алгебра", "матем."], ["Географія", "геогр."],
+      ["Географія", "геогр."], ["ЗБД", "технол."],
+      ["Інформатика", "інформ. 5"]
+    ],
+    [
+      ["Укр. літ.", "історії"], ["Укр. мова", "історії"],
+      ["Хімія", "хімії"], ["Біологія", "хімії"],
+      ["Фізкультура", "спортзал"], ["Інформатика", "інформ. 6"],
+      ["Технології", "технол."]
+    ],
+    [
+      ["Геометрія", "фізики"], ["Геометрія", "фізики"],
+      ["Хімія", "хімії"], ["Біологія", "хімії"],
+      ["Укр. мова", "хімії"], ["Мистецтво", "заруб."],
+      ["Англ. мова", "хімії"]
+    ],
+    [
+      ["Франц. мова", "заруб."], ["Франц. мова", "заруб."],
+      ["Алгебра", "матем."], ["Алгебра", "матем."],
+      ["Історія України", "історії"], ["Фізкультура", "спортзал"],
+      ["Фізкультура", "спортзал"]
+    ]
+  ],
+  reminders: [
+    {
+      id: "bus-morning",
+      title: "Приїжджає автобус",
+      emoji: "🚌",
+      time: "07:45",
+      days: [1, 2, 3, 4, 5],
+      enabled: true
+    },
+    {
+      id: "cafeteria-open",
+      title: "Відкрилась шкільна їдальня",
+      emoji: "🍽️",
+      time: "09:55",
+      days: [1, 2, 3, 4, 5],
+      enabled: true
+    }
+  ]
+};
+
+// ───────── STORAGE ─────────
+
+function getStorage() {
+  try {
+    const fm = FileManager.iCloud();
+    return {
+      fm,
+      path: fm.joinPath(fm.documentsDirectory(), "bellio-config.json"),
+      icloud: true
+    };
+  } catch (e) {
+    const fm = FileManager.local();
+    return {
+      fm,
+      path: fm.joinPath(fm.documentsDirectory(), "bellio-config.json"),
+      icloud: false
+    };
+  }
+}
+
+function normalizeReminders(rawReminders) {
+  if (!Array.isArray(rawReminders)) return DEFAULT_CONFIG.reminders;
+  return rawReminders
+    .filter(r => r && typeof r === "object")
+    .map((r, idx) => ({
+      id: String(r.id || `rem-${idx}-${Date.now()}`),
+      title: String(r.title || "Нагадування"),
+      emoji: String(r.emoji || "🔔"),
+      time: /^\d{2}:\d{2}$/.test(String(r.time || "")) ? String(r.time) : "08:00",
+      days: Array.isArray(r.days)
+        ? r.days.map(Number).filter(d => d >= 0 && d <= 6)
+        : [1, 2, 3, 4, 5],
+      enabled: r.enabled !== false
+    }));
+}
+
+function normalizeConfig(raw) {
+  const bells = Array.isArray(raw.bells) && raw.bells.length
+    ? raw.bells : DEFAULT_CONFIG.bells;
+
+  const week = Array.isArray(raw.week) && raw.week.length === 5
+    ? raw.week.map(day => Array.isArray(day) ? day : [])
+    : DEFAULT_CONFIG.week;
+
+  return {
+    lang: getLang(raw.lang),
+    theme: THEMES[raw.theme] ? raw.theme : DEFAULT_CONFIG.theme,
+    bells: bells.map(b => Array.isArray(b) ? [b[0] || "", b[1] || ""] : ["", ""]),
+    subj: { ...DEFAULT_CONFIG.subj, ...(raw.subj || {}) },
+    week: week.map(day =>
+      Array.from({ length: bells.length }, (_, i) =>
+        Array.isArray(day[i]) ? day[i] : ["", ""]
+      )
+    ),
+    reminders: normalizeReminders(raw.reminders)
+  };
+}
+
+async function loadConfig() {
+  const { fm, path, icloud } = getStorage();
+
+  if (!fm.fileExists(path)) return DEFAULT_CONFIG;
+
+  try {
+    if (icloud && !fm.isFileDownloaded(path)) {
+      await fm.downloadFileFromiCloud(path);
+    }
+    return normalizeConfig(JSON.parse(fm.readString(path)));
+  } catch (e) {
+    return DEFAULT_CONFIG;
+  }
+}
+
+function saveConfig(cfg) {
+  const { fm, path } = getStorage();
+  fm.writeString(path, JSON.stringify(normalizeConfig(cfg), null, 2));
+}
+
+// ───────── NOTIFICATIONS ─────────
+
+function makeFireDate(baseNow, hm) {
+  const [h, m] = String(hm).split(":").map(Number);
+  const dt = new Date(baseNow);
+  dt.setHours(h || 0, m || 0, 0, 0);
+  return dt;
+}
+
+async function syncReminderNotifications(cfg, now = new Date()) {
+  const dict = getDict(cfg.lang);
+  const reminders = normalizeReminders(cfg.reminders);
+  const pending = await Notification.allPending();
+  const bellioPending = pending.filter(
+    n => n.userInfo && n.userInfo.source === "bellio-reminder"
+  );
+
+  const dayDow = now.getDay();
+  const desiredKeys = new Set();
+
+  for (const r of reminders) {
+    if (!r.enabled || !r.days.includes(dayDow)) continue;
+    const fireAt = makeFireDate(now, r.time);
+    if (fireAt <= now) continue;
+
+    const key = `${r.id}|${fireAt.getFullYear()}-${fireAt.getMonth() + 1}-${fireAt.getDate()}|${r.time}|${getLang(cfg.lang)}`;
+    desiredKeys.add(key);
+
+    const alreadyScheduled = bellioPending.some(
+      n => n.userInfo && n.userInfo.key === key
+    );
+    if (alreadyScheduled) continue;
+
+    const notif = new Notification();
+    notif.title = `${r.emoji} ${r.title}`.trim();
+    notif.body = dict.ui.notifBody.replace("{time}", r.time);
+    notif.sound = "default";
+    notif.setTriggerDate(fireAt);
+    notif.userInfo = {
+      source: "bellio-reminder",
+      key,
+      reminderId: r.id
+    };
+    await notif.schedule();
+  }
+
+  for (const old of bellioPending) {
+    const oldKey = old.userInfo?.key;
+    if (!oldKey || !desiredKeys.has(oldKey)) {
+      await old.remove();
+    }
+  }
+}
+
+// ───────── HELPERS ─────────
+
+const C = (hex, a = 1) => new Color(hex, a);
+
+const F = (s, w = "semibold") => {
+  const n = w + "RoundedSystemFont";
+  return Font[n] ? Font[n](s) : Font.boldSystemFont(s);
+};
+
+const at = (d, hm) => {
+  const [h, m] = String(hm).split(":").map(Number);
+  const x = new Date(d);
+  x.setHours(h || 0, m || 0, 0, 0);
+  return x;
+};
+
+const clamp = x => Math.max(0, Math.min(1, x));
+
+function formatRoom(r, dict) {
+  if (!r) return "";
+  if (r === "спортзал" || r.toLowerCase() === "gym") return dict.gym;
+  return dict.roomPrefix + r;
+}
+
+// ───────── SCHEDULE LOGIC ─────────
+
+function plan(now, cfg, th) {
+  const school = d => d.getDay() >= 1 && d.getDay() <= 5;
+
+  const lessons = d => {
+    const dayList = cfg.week[d.getDay() - 1] || [];
+
+    return dayList.map(([name, rm], i) => {
+      if (!name || !cfg.bells[i]) return null;
+
+      const entry = cfg.subj[name];
+      const emoji = Array.isArray(entry)
+        ? entry[0] : (entry || "📘");
+
+      const s = cfg.bells[i][0];
+      const e = cfg.bells[i][1];
+
+      return {
+        i, name, rm: rm || "", emoji,
+        color: th.accent, s, e,
+        start: at(d, s),
+        end: at(d, e)
+      };
+    }).filter(Boolean);
+  };
+
+  const d = new Date(now);
+
+  if (school(d)) {
+    const L = lessons(d);
+
+    if (L.length && now < L[L.length - 1].end) {
+      const cur = L.find(l => now >= l.start && now < l.end);
+      const nxt = L.find(l => l.start > now);
+      const prev = L.filter(l => l.end <= now).pop();
+
+      return {
+        L, d, cur, nxt, prev,
+        mode: cur ? "lesson" : prev ? "break" : "before"
+      };
+    }
+  }
+
+  const over = school(d);
+  let guard = 0;
+
+  do {
+    d.setDate(d.getDate() + 1);
+    guard++;
+  } while (
+    (!school(d) || !lessons(d).length) && guard < 14
+  );
+
+  return {
+    L: lessons(d),
+    d,
+    over,
+    mode: "off"
+  };
+}
+
+function heroData(st, now, th, dict) {
+  const L = st.L;
+
+  if (!L.length) {
+    return {
+      chip: dict.off,
+      emoji: "😴",
+      color: th.accent,
+      dd: 1,
+      title: dict.noLessons,
+      sub: dict.tapToSetup
+    };
+  }
+
+  if (st.mode === "off") {
+    const day0 = x => new Date(x).setHours(0, 0, 0, 0);
+    const dd = Math.round((day0(st.d) - day0(now)) / 864e5);
+    const f = L[0];
+
+    return {
+      chip: st.over ? dict.over : dict.off,
+      emoji: st.over ? th.doneEmoji : "😴",
+      color: th.accent,
+      dd,
+      title: `${dd === 1 ? dict.tomorrow : dict.dayIn[st.d.getDay()]} ${dict.atTime} ${f.s}`,
+      sub: [f.name, formatRoom(f.rm, dict)].filter(Boolean).join(", ")
+    };
+  }
+
+  const l =
+    st.mode === "lesson" ? st.cur :
+    st.mode === "break" ? st.nxt : L[0];
+
+  if (!l) {
+    return {
+      chip: dict.off, emoji: "😴", color: th.accent,
+      title: dict.noNextLessons, sub: ""
+    };
+  }
+
+  const h = {
+    l,
+    emoji: l.emoji,
+    title: l.name,
+    sub: formatRoom(l.rm, dict),
+    color: th.accent
+  };
+
+  if (st.mode === "lesson") {
+    return {
+      ...h,
+      chip: dict.now,
+      extra: `${l.i + 1} ${dict.lessonWord}`,
+      to: l.end,
+      lbl: dict.toEnd,
+      p: (now - l.start) / (l.end - l.start)
+    };
+  }
+
+  if (st.mode === "break") {
+    return {
+      ...h,
+      chip: dict.brk,
+      extra: dict.nextLessonWord.replace("{n}", String(l.i + 1)),
+      to: l.start,
+      lbl: dict.toStart,
+      p: st.prev
+        ? (now - st.prev.end) / (l.start - st.prev.end)
+        : 0
+    };
+  }
+
+  return {
+    ...h,
+    chip: dict.first,
+    to: l.start,
+    lbl: dict.toStart,
+    p: 0
+  };
+}
+
+function dayInfo(st, h, dict) {
+  const d = st.d;
+  return {
+    name: h.dd === 1 ? dict.tomorrow : dict.day[d.getDay()],
+    date: `${d.getDate()} ${dict.mon[d.getMonth()]}`
+  };
+}
+
+// ───────── UI HELPERS ─────────
+
+function t(p, s, size, w = "semibold", color = "#FFFFFF", a = 1) {
+  const x = p.addText(String(s ?? ""));
+  x.font = F(size, w);
+  x.textColor = C(color, a);
+  return x;
+}
+
+function chip(p, label, color, extra) {
+  const r = p.addStack();
+  r.layoutHorizontally();
+  r.centerAlignContent();
+  r.spacing = 5;
+
+  const c = r.addStack();
+  c.setPadding(4, 8, 4, 8);
+  c.cornerRadius = 8;
+  c.backgroundColor = C(color, 0.18);
+
+  const labelText = t(c, label, 10, "bold", color);
+  labelText.lineLimit = 1;
+  labelText.minimumScaleFactor = 0.65;
+
+  if (extra) t(r, extra, 9, "medium", "#FFFFFF", 0.65);
+}
+
+function timer(p, date, size) {
+  const d = p.addDate(date);
+  d.applyTimerStyle();
+  d.font = F(size, "heavy");
+  d.textColor = C("#FFFFFF");
+  d.leftAlignText();
+  return d;
+}
+
+function bar(p, v, n, color, seg) {
+  const s = p.addStack();
+  s.layoutHorizontally();
+  s.spacing = 2;
+
+  const on = Math.round(clamp(v) * n);
+
+  for (let k = 0; k < n; k++) {
+    const b = s.addStack();
+    b.size = new Size(seg, 4);
+    b.cornerRadius = 2;
+    b.backgroundColor = k < on
+      ? C(color) : C("#FFFFFF", 0.13);
+  }
+}
+
+function signature(p, opacity = 0.5) {
+  t(p, "made by saint", 8, "medium", "#FFFFFF", opacity);
+}
+
+// ───────── HERO ─────────
+
+function hero(p, h, o, dict) {
+  const box = p.addStack();
+  box.layoutVertically();
+  box.spacing = 0;
+
+  const row = box.addStack();
+  row.layoutHorizontally();
+  row.centerAlignContent();
+
+  const info = row.addStack();
+  info.layoutVertically();
+  info.spacing = 4;
+
+  const chipLabel = h.chip === dict.over ? dict.done : h.chip;
+  chip(info, chipLabel, h.color, h.extra);
+
+  const tr = info.addStack();
+  tr.layoutHorizontally();
+  tr.centerAlignContent();
+  tr.spacing = 5;
+
+  t(tr, h.emoji, o.title + 2);
+
+  const nm = t(tr, h.title, o.title, "heavy");
+  nm.lineLimit = o.wide ? 1 : 2;
+  nm.minimumScaleFactor = 0.7;
+
+  const sb = info.addStack();
+  sb.layoutHorizontally();
+  sb.spacing = 6;
+
+  const s1 = t(sb, h.sub, 11, "medium", "#FFFFFF", 0.7);
+  s1.lineLimit = 1;
+  s1.minimumScaleFactor = 0.7;
+
+  if (o.wide && h.l) {
+    t(sb, `${h.l.s}–${h.l.e}`, 11, "bold", "#FFFFFF", 0.85);
+  }
+
+  if (o.wide) row.addSpacer();
+  else box.addSpacer();
+
+  if (h.to) {
+    const tm = (o.wide ? row : box).addStack();
+    tm.layoutVertically();
+    timer(tm, h.to, o.timer);
+    t(tm, h.lbl, 10, "medium", "#FFFFFF", 0.6);
+  }
+
+  if (h.p != null) {
+    box.addSpacer(o.wide ? 7 : 5);
+    bar(box, h.p, o.n, h.color, o.seg);
+  }
+}
+
+// ───────── SMALL WIDGET ─────────
+
+function small(w, h, th, dict) {
+  w.setPadding(12, 13, 11, 13);
+
+  const top = w.addStack();
+  top.layoutHorizontally();
+  top.centerAlignContent();
+
+  chip(top, h.chip === dict.over ? dict.done : h.chip, h.color, h.extra);
+  top.addSpacer();
+
+  t(top, h.l ? `${h.l.i + 1}/7` : "bellio", 9, "bold", "#FFFFFF", 0.55);
+
+  w.addSpacer(7);
+
+  const main = w.addStack();
+  main.layoutHorizontally();
+  main.centerAlignContent();
+  main.spacing = 8;
+
+  const icon = main.addStack();
+  icon.size = new Size(40, 40);
+  icon.cornerRadius = 14;
+  icon.backgroundColor = C(th.accent, 0.18);
+  icon.centerAlignContent();
+
+  const emoji = icon.addText(h.emoji);
+  emoji.font = Font.boldSystemFont(23);
+
+  const info = main.addStack();
+  info.layoutVertically();
+  info.spacing = 3;
+
+  const name = t(info, h.title, 15, "heavy");
+  name.lineLimit = 2;
+  name.minimumScaleFactor = 0.68;
+
+  const sub = t(info, h.sub, 9, "medium", "#FFFFFF", 0.6);
+  sub.lineLimit = 2;
+
+  w.addSpacer(5);
+
+  const bottom = w.addStack();
+  bottom.layoutHorizontally();
+  bottom.centerAlignContent();
+
+  if (h.to) {
+    timer(bottom, h.to, 19);
+    t(bottom, h.lbl, 8, "medium", "#FFFFFF", 0.55);
+  }
+
+  bottom.addSpacer();
+  signature(bottom, 0.55);
+
+  if (h.p != null) {
+    w.addSpacer(6);
+    bar(w, h.p, 17, th.accent, 6);
+  }
+}
+
+// ───────── MEDIUM WIDGET ─────────
+
+function rowM(p, l, th, dict) {
+  const r = p.addStack();
+  r.layoutHorizontally();
+  r.centerAlignContent();
+  r.spacing = 6;
+
+  const b = r.addStack();
+  b.size = new Size(3, 25);
+  b.cornerRadius = 2;
+  b.backgroundColor = C(th.accent);
+
+  const c = r.addStack();
+  c.layoutVertically();
+  c.spacing = 1;
+
+  const n = t(c, `${l.emoji} ${l.name}`, 11.5, "bold");
+  n.lineLimit = 1;
+  n.minimumScaleFactor = 0.7;
+
+  const m = c.addStack();
+  m.layoutHorizontally();
+  m.spacing = 5;
+
+  t(m, l.s, 9, "bold", "#FFFFFF", 0.85);
+
+  const rm = t(m, formatRoom(l.rm, dict), 9, "medium", "#FFFFFF", 0.5);
+  rm.lineLimit = 1;
+  rm.minimumScaleFactor = 0.8;
+}
+
+function medium(w, st, h, th, dict) {
+  w.setPadding(10, 12, 9, 12);
+
+  const root = w.addStack();
+  root.layoutHorizontally();
+  root.topAlignContent();
+  root.spacing = 10;
+
+  const left = root.addStack();
+  left.layoutVertically();
+  left.size = new Size(126, 0);
+  left.spacing = 2;
+
+  hero(left, h, {
+    title: 15, timer: 23, n: 15, seg: 5
+  }, dict);
+
+  const right = root.addStack();
+  right.layoutVertically();
+  right.spacing = 5;
+
+  const heading = right.addStack();
+  heading.layoutHorizontally();
+  heading.centerAlignContent();
+
+  t(
+    heading,
+    st.mode === "off" ? dayInfo(st, h, dict).name : dict.ui.upcomingHeading,
+    9, "heavy", th.accent
+  );
+
+  heading.addSpacer();
+  t(heading, "bellio", 8, "bold", "#FFFFFF", 0.4);
+
+  const from = (h.l ? h.l.i : -1) + 1;
+  const rest = st.L.slice(from, from + 3);
+
+  if (rest.length) {
+    rest.forEach(l => rowM(right, l, th, dict));
+  } else {
+    t(right, dict.last, 11, "semibold", "#FFFFFF", 0.8);
+  }
+
+  const foot = w.addStack();
+  foot.layoutHorizontally();
+  foot.addSpacer();
+  signature(foot, 0.5);
+}
+
+// ───────── LARGE WIDGET ─────────
+
+function rowL(p, l, st, h, now, th, dict) {
+  const past = l.end <= now;
+  const active = st.mode === "lesson" && st.cur && st.cur.i === l.i;
+  const upcoming = st.mode === "break" && st.nxt && st.nxt.i === l.i;
+  const a = past ? 0.38 : 1;
+
+  const r = p.addStack();
+  r.layoutHorizontally();
+  r.centerAlignContent();
+  r.spacing = 7;
+  r.setPadding(5, 8, 5, 8);
+  r.cornerRadius = 9;
+
+  if (active) {
+    r.backgroundColor = C(th.accent, 0.2);
+    r.borderColor = C(th.accent, 0.65);
+    r.borderWidth = 1;
+  } else if (upcoming) {
+    r.backgroundColor = C(th.accent, 0.1);
+  }
+
+  t(r, l.i + 1, 12, "heavy", th.accent, a);
+
+  const n = t(r, `${l.emoji} ${l.name}`, 12.5, "semibold", "#FFFFFF", a);
+  n.lineLimit = 1;
+  n.minimumScaleFactor = 0.7;
+
+  r.addSpacer();
+
+  t(r, formatRoom(l.rm, dict), 10, "medium", "#FFFFFF", 0.6 * a);
+  t(r, l.s, 10.5, "bold", "#FFFFFF", a);
+}
+
+function large(w, st, h, now, th, dict) {
+  w.setPadding(13, 14, 9, 14);
+
+  const di = dayInfo(st, h, dict);
+
+  const hd = w.addStack();
+  hd.layoutHorizontally();
+  hd.centerAlignContent();
+
+  t(hd, di.name, 20, "heavy");
+  hd.addSpacer();
+  t(hd, di.date, 11, "semibold", "#FFFFFF", 0.55);
+
+  w.addSpacer(5);
+
+  const card = w.addStack();
+  card.layoutVertically();
+  card.setPadding(9, 11, 9, 11);
+  card.cornerRadius = 14;
+  card.backgroundColor = C(th.accent, 0.13);
+
+  hero(card, h, {
+    title: 17, timer: 23, n: 32, seg: 6, wide: true
+  }, dict);
+
+  w.addSpacer(5);
+
+  const list = w.addStack();
+  list.layoutVertically();
+  list.spacing = 2;
+
+  st.L.forEach(l => rowL(list, l, st, h, now, th, dict));
+
+  w.addSpacer(3);
+
+  const foot = w.addStack();
+  foot.layoutHorizontally();
+  foot.addSpacer();
+  signature(foot, 0.5);
+}
+
+// ───────── LOCK SCREEN ─────────
+
+function lock(w, fam, h, th) {
+  if (fam === "accessoryCircular") {
+    const c = w.addText(h.l ? String(h.l.i + 1) : h.emoji);
+    c.font = Font.boldSystemFont(24);
+    c.textColor = C(th.accent);
+    c.centerAlignText();
+    return;
+  }
+
+  const a = w.addText(`${h.emoji} ${h.title}`);
+  a.font = Font.boldSystemFont(13);
+  a.textColor = C("#FFFFFF");
+  a.lineLimit = 1;
+
+  if (fam === "accessoryInline") return;
+
+  const b = w.addText(h.sub);
+  b.font = Font.systemFont(11);
+  b.textColor = C(th.muted);
+  b.lineLimit = 1;
+
+  if (h.to) {
+    const d = w.addDate(h.to);
+    d.applyTimerStyle();
+    d.font = Font.mediumSystemFont(12);
+    d.textColor = C(th.accent);
+  }
+}
+
+// ───────── BUILD WIDGET ─────────
+
+function build(fam, now, cfg) {
+  const th = getTheme(cfg.theme);
+  const dict = getDict(cfg.lang);
+  const st = plan(now, cfg, th);
+  const h = heroData(st, now, th, dict);
+  const w = new ListWidget();
+
+  if (!fam.startsWith("accessory")) {
+    const base = URLScheme.forRunningScript();
+    w.url = base + (base.includes("?") ? "&" : "?") + "view=schedule";
+  }
+
+  const soon = new Date(+now + 10 * 60000);
+
+  const edge =
+    st.mode === "lesson" ? st.cur.end :
+    st.mode === "break" ? st.nxt.start :
+    st.mode === "before" ? st.L[0].start :
+    null;
+
+  w.refreshAfterDate = !edge
+    ? new Date(+now + 3600000)
+    : edge < soon ? new Date(+edge + 5000) : soon;
+
+  if (fam.startsWith("accessory")) {
+    lock(w, fam, h, th);
+    return w;
+  }
+
+  const g = new LinearGradient();
+  g.colors = th.widgetBg.map(hex => C(hex));
+  g.locations = [0, 0.48, 1];
+  g.startPoint = new Point(0, 0);
+  g.endPoint = new Point(1, 1);
+  w.backgroundGradient = g;
+
+  if (fam === "small") {
+    small(w, h, th, dict);
+  } else if (fam === "large" || fam === "extraLarge") {
+    large(w, st, h, now, th, dict);
+  } else {
+    medium(w, st, h, th, dict);
+  }
+
+  return w;
+}
+
+// ═══════════════════════════════════════════
+//  INTERACTIVE LAUNCHER + SCHEDULE EDITOR
+// ═══════════════════════════════════════════
+
+async function showLauncher(cfg) {
+  const th = getTheme(cfg.theme);
+  const dict = getDict(cfg.lang);
+  const now = FAKE_NOW || new Date();
+  const st = plan(now, cfg, th);
+
+  const data = st.L.map(l => ({
+    i: l.i, name: l.name, room: formatRoom(l.rm, dict), emoji: l.emoji,
+    start: l.s, end: l.e,
+    startMs: l.start.getTime(), endMs: l.end.getTime(),
+    past: l.end <= now,
+    current: st.mode === "lesson" && st.cur && st.cur.i === l.i,
+    next: (st.mode === "break" && st.nxt && st.nxt.i === l.i) || (st.mode === "before" && l.i === 0)
+  }));
+
+  const initial = st.mode === "lesson" ? st.cur.i : st.mode === "break" ? st.nxt.i : 0;
+
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<style id="theme-vars">
+:root {
+  --accent: ${th.accent};
+  --bg: ${th.bg};
+  --panel: ${th.panel};
+  --muted: ${th.muted};
+  --card-bg: ${th.cardBg};
+  --current-card-bg: ${th.currentCardBg};
+  --bar-bg: ${th.barBg};
+  --countdown: ${th.countdown};
+  --signature: ${th.signature};
+}
+</style>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--bg); color: white; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+header {
+  height: 72px; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid #FFFFFF10; gap: 8px;
+}
+.brand { font-size: 23px; font-weight: 850; letter-spacing: -1px; white-space: nowrap; }
+.brand span { color: var(--accent); }
+.tabs { display: flex; gap: 8px; }
+.tab {
+  background: var(--panel); border: 1px solid #FFFFFF18; color: var(--muted);
+  padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.tab.active { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); color: var(--accent); }
+.view { display: none; height: calc(100dvh - 72px); overflow-y: auto; }
+.view.active { display: block; }
+
+.scroller { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
+.lesson { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; padding: 14px 20px 26px; display: flex; flex-direction: column; justify-content: center; }
+.card {
+  min-height: 68%; border: 1px solid #FFFFFF12; border-radius: 27px; padding: 24px 22px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--card-bg);
+}
+.current .card { border-color: var(--accent); background: var(--current-card-bg); }
+.number { color: var(--muted); font-size: 11px; letter-spacing: 3px; font-weight: 800; }
+.status { margin-top: 10px; color: var(--accent); font-size: 11px; letter-spacing: 2px; font-weight: 900; }
+.emoji { font-size: 46px; }
+.name { font-size: clamp(22px, 7vw, 28px); font-weight: 850; margin: 14px 0 8px; overflow-wrap: anywhere; }
+.room { color: var(--muted); font-size: 14px; }
+.time { font-size: 19px; font-weight: 800; }
+.countdown { color: var(--countdown); font-size: 12px; margin-top: 8px; }
+.progress { height: 3px; background: #FFFFFF20; border-radius: 5px; overflow: hidden; margin-top: 14px; }
+.progress div { height: 100%; background: var(--bar-bg); width: 0%; transition: width .5s linear; }
+
+@media (max-width: 360px) {
+  header { padding: 12px; }
+  .brand { font-size: 19px; }
+  .tab { padding: 7px 9px; font-size: 11px; }
+  .lesson { padding-left: 14px; padding-right: 14px; }
+  .card { padding: 20px 17px; }
+}
+
+.editor { padding: 16px 18px 48px; }
+h3 { color: var(--accent); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin: 20px 0 10px; }
+.sub-lbl { color: var(--muted); font-size: 12px; font-weight: 700; margin: 8px 0 6px; }
+.row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+.idx { width: 22px; flex-shrink: 0; color: var(--accent); font-weight: 800; font-size: 13px; }
+input {
+  min-width: 0; background: var(--panel); border: 1px solid #FFFFFF18; color: white;
+  padding: 9px 10px; border-radius: 10px; font-size: 13px; width: 100%;
+}
+.theme-grid { display: flex; gap: 8px; margin-bottom: 8px; }
+.theme-btn {
+  flex: 1; padding: 11px 12px; border-radius: 12px; background: var(--panel);
+  border: 1px solid #FFFFFF18; color: white; font-size: 13px; font-weight: 750;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.theme-btn.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--accent); }
+.day-pills { display: flex; gap: 6px; margin-bottom: 12px; }
+.day-pill {
+  flex: 1; text-align: center; padding: 8px 0; border-radius: 10px;
+  background: var(--panel); color: var(--muted); font-weight: 700; font-size: 12px; border: 1px solid #FFFFFF14;
+}
+.day-pill.active { background: var(--accent); color: #0D0C0B; border-color: var(--accent); }
+
+.rem-card {
+  background: var(--panel); border: 1px solid #FFFFFF16; border-radius: 14px;
+  padding: 11px 12px; margin-bottom: 10px;
+}
+.rem-top { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.rem-bottom { display: flex; gap: 5px; align-items: center; justify-content: space-between; }
+.dow-btn {
+  flex: 1; padding: 6px 0; border-radius: 8px; border: 1px solid #FFFFFF14;
+  background: #00000030; color: var(--muted); font-size: 11px; font-weight: 700; text-align: center;
+}
+.dow-btn.on { background: color-mix(in srgb, var(--accent) 24%, transparent); border-color: var(--accent); color: var(--accent); }
+.mini-btn {
+  padding: 7px 10px; border-radius: 9px; border: 1px solid #FFFFFF18;
+  background: #00000035; color: white; font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.mini-btn.on { border-color: var(--accent); color: var(--accent); }
+.mini-btn.del { color: #FF7675; border-color: #FF767540; }
+.add-btn {
+  width: 100%; padding: 11px; border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  background: transparent; color: var(--accent); font-size: 13px; font-weight: 800; margin-top: 4px;
+}
+.save-btn {
+  width: 100%; margin-top: 18px; padding: 14px; border: none; border-radius: 14px;
+  background: var(--accent); color: #0D0C0B; font-size: 15px; font-weight: 850;
+}
+.hint { color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 8px; }
+.saved-banner {
+  display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--accent); color: var(--countdown); font-size: 12px; font-weight: 700;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">bellio<span>.</span> <span id="brand-emoji">${th.emoji}</span></div>
+  <div class="tabs">
+    <button class="tab active" id="tab-sched" onclick="switchTab('sched')"></button>
+    <button class="tab" id="tab-edit" onclick="switchTab('edit')"></button>
+  </div>
+</header>
+
+<div class="view active" id="view-sched">
+  <div class="scroller" id="scroller"></div>
+</div>
+
+<div class="view" id="view-edit">
+  <div class="editor">
+    <h3 id="sec-theme-lang"></h3>
+    <div class="theme-grid" id="theme-grid"></div>
+    <div class="sub-lbl" id="lang-label"></div>
+    <div class="theme-grid" id="lang-grid"></div>
+
+    <h3 id="sec-bells"></h3>
+    <div id="bells-list"></div>
+
+    <h3 id="sec-lessons"></h3>
+    <div class="day-pills" id="day-pills"></div>
+    <div id="lessons-list"></div>
+
+    <h3 id="sec-reminders"></h3>
+    <div id="reminders-list"></div>
+    <button type="button" class="add-btn" id="add-rem-btn" onclick="addReminder()"></button>
+
+    <button class="save-btn" id="save-btn" onclick="saveAll()"></button>
+    <div class="saved-banner" id="saved-banner"></div>
+    <div class="hint" id="hint-text"></div>
+  </div>
+</div>
+
+<script>
+const THEMES_MAP = ${JSON.stringify(THEMES)};
+const I18N_MAP = ${JSON.stringify(I18N)};
+const lessons = ${JSON.stringify(data)};
+const initial = ${initial};
+const cfg = ${JSON.stringify(cfg)};
+
+if (!Array.isArray(cfg.reminders)) cfg.reminders = [];
+if (!cfg.lang) cfg.lang = "uk";
+
+let selectedDay = 0;
+
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function curDict() {
+  return I18N_MAP[cfg.lang === "en" ? "en" : "uk"];
+}
+
+function applyStaticTexts() {
+  const u = curDict().ui;
+  document.getElementById("tab-sched").textContent = u.tabSchedule;
+  document.getElementById("tab-edit").textContent = u.tabSettings;
+  document.getElementById("sec-theme-lang").textContent = u.secThemeLang;
+  document.getElementById("lang-label").textContent = u.langLabel;
+  document.getElementById("sec-bells").textContent = u.secBells;
+  document.getElementById("sec-lessons").textContent = u.secLessons;
+  document.getElementById("sec-reminders").textContent = u.secReminders;
+  document.getElementById("add-rem-btn").textContent = u.addReminder;
+  document.getElementById("save-btn").textContent = u.saveBtn;
+  document.getElementById("saved-banner").textContent = u.savedBanner;
+  document.getElementById("hint-text").textContent = u.hint;
+}
+
+function applyThemePreview() {
+  const t = THEMES_MAP[cfg.theme] || THEMES_MAP.orange;
+  document.getElementById("theme-vars").textContent =
+    ":root{" +
+    "--accent:" + t.accent + ";" +
+    "--bg:" + t.bg + ";" +
+    "--panel:" + t.panel + ";" +
+    "--muted:" + t.muted + ";" +
+    "--card-bg:" + t.cardBg + ";" +
+    "--current-card-bg:" + t.currentCardBg + ";" +
+    "--bar-bg:" + t.barBg + ";" +
+    "--countdown:" + t.countdown + ";" +
+    "--signature:" + t.signature + ";" +
+    "}";
+  document.getElementById("brand-emoji").textContent = t.emoji;
+  renderThemes();
+  renderLangs();
+}
+
+function setLang(newLang) {
+  cfg.lang = newLang === "en" ? "en" : "uk";
+  applyStaticTexts();
+  renderLangs();
+  renderCards();
+  renderDays();
+  renderLessons();
+  renderReminders();
+  updateTimers();
+}
+
+function switchTab(t) {
+  document.getElementById("tab-sched").classList.toggle("active", t === "sched");
+  document.getElementById("tab-edit").classList.toggle("active", t === "edit");
+  document.getElementById("view-sched").classList.toggle("active", t === "sched");
+  document.getElementById("view-edit").classList.toggle("active", t === "edit");
+}
+
+const root = document.getElementById("scroller");
+
+function renderCards() {
+  const u = curDict().ui;
+  root.innerHTML = "";
+  lessons.forEach(l => {
+    const el = document.createElement("section");
+    el.className = "lesson" + (l.current ? " current" : "");
+    const status = l.current ? u.statusNow : l.next ? u.statusNext : l.past ? u.statusPast : u.statusUpcoming;
+    el.innerHTML =
+      '<div class="card">' +
+        '<div><div class="number">LESSON ' + String(l.i + 1).padStart(2, "0") + '</div>' +
+        '<div class="status">' + esc(status) + '</div></div>' +
+        '<div><div class="emoji">' + esc(l.emoji) + '</div><div class="name">' + esc(l.name) + '</div><div class="room">' + esc(l.room) + '</div></div>' +
+        '<div><div class="time">' + esc(l.start) + ' — ' + esc(l.end) + '</div>' +
+        '<div class="countdown" id="count-' + l.i + '"></div>' +
+        '<div class="progress"><div id="bar-' + l.i + '"></div></div></div>' +
+      '</div>';
+    root.appendChild(el);
+  });
+}
+
+function updateTimers() {
+  const u = curDict().ui;
+  const now = Date.now();
+  lessons.forEach(l => {
+    const bar = document.getElementById("bar-" + l.i);
+    const count = document.getElementById("count-" + l.i);
+    if (!bar || !count) return;
+    if (now >= l.startMs && now < l.endMs) {
+      bar.style.width = ((now - l.startMs) / (l.endMs - l.startMs) * 100) + "%";
+      const mins = Math.ceil((l.endMs - now) / 60000);
+      count.textContent = u.minToEnd.replace("{m}", String(mins));
+    } else if (now < l.startMs) {
+      bar.style.width = "0%";
+      const mins = Math.ceil((l.startMs - now) / 60000);
+      count.textContent = u.minToStart.replace("{m}", String(mins));
+    } else {
+      bar.style.width = "100%";
+      count.textContent = u.finished;
+    }
+  });
+}
+
+function renderThemes() {
+  const grid = document.getElementById("theme-grid");
+  grid.innerHTML = Object.values(THEMES_MAP).map(t =>
+    '<button type="button" class="theme-btn ' + (cfg.theme === t.id ? "active" : "") + '" onclick="cfg.theme=\\'' + t.id + '\\';applyThemePreview()">' +
+      '<span>' + t.emoji + '</span><span>' + t.name + '</span>' +
+    '</button>'
+  ).join("");
+}
+
+function renderLangs() {
+  const grid = document.getElementById("lang-grid");
+  const langs = [
+    { id: "uk", label: "🇺🇦 Українська" },
+    { id: "en", label: "🇬🇧 English" }
+  ];
+  grid.innerHTML = langs.map(item =>
+    '<button type="button" class="theme-btn ' + (cfg.lang === item.id ? "active" : "") + '" onclick="setLang(\\'' + item.id + '\\')">' +
+      '<span>' + item.label + '</span>' +
+    '</button>'
+  ).join("");
+}
+
+function renderBells() {
+  const box = document.getElementById("bells-list");
+  box.innerHTML = "";
+  cfg.bells.forEach((b, i) => {
+    box.innerHTML +=
+      '<div class="row">' +
+        '<div class="idx">' + (i + 1) + '</div>' +
+        '<input type="time" value="' + esc(b[0]) + '" onchange="cfg.bells[' + i + '][0]=this.value">' +
+        '<input type="time" value="' + esc(b[1]) + '" onchange="cfg.bells[' + i + '][1]=this.value">' +
+      '</div>';
+  });
+}
+
+function renderDays() {
+  const names = curDict().ui.weekDaysShort;
+  const pills = document.getElementById("day-pills");
+  pills.innerHTML = names.map((n, i) =>
+    '<div class="day-pill ' + (i === selectedDay ? "active" : "") + '" onclick="selectedDay=' + i + ';renderDays();renderLessons()">' + n + '</div>'
+  ).join("");
+}
+
+function renderLessons() {
+  const u = curDict().ui;
+  const box = document.getElementById("lessons-list");
+  box.innerHTML = "";
+  const dayArr = cfg.week[selectedDay];
+  for (let i = 0; i < cfg.bells.length; i++) {
+    if (!dayArr[i]) dayArr[i] = ["", ""];
+    box.innerHTML +=
+      '<div class="row">' +
+        '<div class="idx">' + (i + 1) + '</div>' +
+        '<input placeholder="' + esc(u.subjPh) + '" value="' + esc(dayArr[i][0] || "") + '" onchange="cfg.week[' + selectedDay + '][' + i + '][0]=this.value">' +
+        '<input placeholder="' + esc(u.roomPh) + '" style="max-width:110px" value="' + esc(dayArr[i][1] || "") + '" onchange="cfg.week[' + selectedDay + '][' + i + '][1]=this.value">' +
+      '</div>';
+  }
+}
+
+function addReminder() {
+  const u = curDict().ui;
+  cfg.reminders.push({
+    id: "rem-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+    title: u.defaultRemTitle,
+    emoji: "🔔",
+    time: "12:00",
+    days: [1, 2, 3, 4, 5],
+    enabled: true
+  });
+  renderReminders();
+}
+
+function toggleReminderDay(idx, dow) {
+  const r = cfg.reminders[idx];
+  if (!r) return;
+  if (!Array.isArray(r.days)) r.days = [];
+  const pos = r.days.indexOf(dow);
+  if (pos >= 0) r.days.splice(pos, 1);
+  else r.days.push(dow);
+  renderReminders();
+}
+
+function toggleReminderEnabled(idx) {
+  const r = cfg.reminders[idx];
+  if (!r) return;
+  r.enabled = !r.enabled;
+  renderReminders();
+}
+
+function deleteReminder(idx) {
+  cfg.reminders.splice(idx, 1);
+  renderReminders();
+}
+
+function renderReminders() {
+  const u = curDict().ui;
+  const box = document.getElementById("reminders-list");
+  if (!cfg.reminders.length) {
+    box.innerHTML = '<div class="hint">' + esc(u.noReminders) + '</div>';
+    return;
+  }
+
+  box.innerHTML = cfg.reminders.map((r, idx) => {
+    const daysHtml = u.dow.map(item => {
+      const on = Array.isArray(r.days) && r.days.includes(item.d);
+      return '<div class="dow-btn ' + (on ? "on" : "") + '" onclick="toggleReminderDay(' + idx + ',' + item.d + ')">' + esc(item.lbl) + '</div>';
+    }).join("");
+
+    return (
+      '<div class="rem-card">' +
+        '<div class="rem-top">' +
+          '<input style="max-width:52px;text-align:center" value="' + esc(r.emoji || "🔔") + '" onchange="cfg.reminders[' + idx + '].emoji=this.value">' +
+          '<input placeholder="' + esc(u.remTitlePh) + '" value="' + esc(r.title || "") + '" onchange="cfg.reminders[' + idx + '].title=this.value">' +
+          '<input type="time" style="max-width:108px" value="' + esc(r.time || "08:00") + '" onchange="cfg.reminders[' + idx + '].time=this.value">' +
+        '</div>' +
+        '<div class="rem-bottom">' +
+          daysHtml +
+          '<button type="button" class="mini-btn ' + (r.enabled !== false ? "on" : "") + '" onclick="toggleReminderEnabled(' + idx + ')">' +
+            esc(r.enabled !== false ? u.on : u.off) +
+          '</button>' +
+          '<button type="button" class="mini-btn del" onclick="deleteReminder(' + idx + ')">✕</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join("");
+}
+
+function saveAll() {
+  document.getElementById("saved-banner").style.display = "block";
+  window.location.href = "bellio-save://save?data=" + encodeURIComponent(JSON.stringify(cfg));
+}
+
+applyStaticTexts();
+renderThemes();
+renderLangs();
+renderCards();
+updateTimers();
+setInterval(updateTimers, 1000);
+if (root.children[initial]) root.children[initial].scrollIntoView();
+renderBells();
+renderDays();
+renderLessons();
+renderReminders();
+</script>
+</body>
+</html>`;
+
+  let savedPayload = null;
+  const web = new WebView();
+
+  web.shouldAllowRequest = req => {
+    const url = typeof req === "string" ? req : (req?.url || "");
+    if (url.startsWith("bellio-save://")) {
+      const idx = url.indexOf("data=");
+      if (idx !== -1) {
+        try {
+          savedPayload = decodeURIComponent(url.slice(idx + 5));
+        } catch (e) {
+          savedPayload = null;
+        }
+      }
+      return false;
+    }
+    return true;
+  };
+
+  await web.loadHTML(html);
+  await web.present(true);
+
+  if (savedPayload) {
+    try {
+      const normalized = normalizeConfig(JSON.parse(savedPayload));
+      const newDict = getDict(normalized.lang);
+      saveConfig(normalized);
+      await syncReminderNotifications(normalized, FAKE_NOW || new Date());
+
+      const done = new Alert();
+      done.title = newDict.ui.savedAlertTitle;
+      done.message = newDict.ui.savedAlertMsg;
+      await done.present();
+
+    } catch (e) {
+      const alert = new Alert();
+      alert.title = dict.ui.errAlertTitle;
+      alert.message = dict.ui.errAlertMsg;
+      await alert.present();
+    }
+  }
+}
+
+// ═══════════════════════════════════════════
+//  MAIN ENTRYPOINT
+// ═══════════════════════════════════════════
+
+async function main() {
+  const cfg = await loadConfig();
+  const now = FAKE_NOW || new Date();
+
+  await syncReminderNotifications(cfg, now);
+
+  if (!config.runsInWidget) {
+    await showLauncher(cfg);
+    Script.complete();
+    return;
+  }
+
+  const w = build(
+    config.widgetFamily || "medium",
+    now,
+    cfg
+  );
+
+  Script.setWidget(w);
+  Script.complete();
+}
+
+await main();

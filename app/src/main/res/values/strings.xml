@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Bellio</string>
+    <string name="widget_description">Live school schedule, lesson countdowns, and next class preview.</string>
+    <string name="notification_channel_name">Bellio Reminders</string>
+    <string name="notification_channel_desc">Scheduled reminders for buses, cafeteria, and school events.</string>
+</resources>

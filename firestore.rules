@@ -1,0 +1,113 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidSettings(data, uid) {
+      return data.userId is string &&
+             data.userId == uid &&
+             data.lang is string &&
+             data.lang in ['uk', 'en'] &&
+             data.theme is string &&
+             data.theme in ['orange', 'forest'] &&
+             data.bells is list &&
+             data.bells.size() >= 1 &&
+             data.bells.size() <= 15 &&
+             (data.bells.size() == 0 || data.bells[0] is map) &&
+             data.subjects is map &&
+             data.subjects.size() <= 100 &&
+             data.slots is list &&
+             data.slots.size() <= 105 &&
+             (data.slots.size() == 0 || data.slots[0] is map) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidReminder(data, uid) {
+      return data.userId is string &&
+             data.userId == uid &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 100 &&
+             data.emoji is string &&
+             data.emoji.size() >= 1 &&
+             data.emoji.size() <= 16 &&
+             data.time is string &&
+             data.time.size() == 5 &&
+             data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$') &&
+             data.days is list &&
+             data.days.size() <= 7 &&
+             (data.days.size() == 0 || data.days[0] is int) &&
+             data.enabled is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(settingId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll(['userId', 'lang', 'theme', 'bells', 'subjects', 'slots', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'lang', 'theme', 'bells', 'subjects', 'slots', 'createdAt', 'updatedAt']) &&
+                       isValidSettings(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(settingId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidSettings(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['lang', 'theme', 'bells', 'subjects', 'slots', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(settingId) && request.auth.uid == userId;
+    }
+
+    match /users/{userId}/reminders/{reminderId} {
+      allow get: if isSignedIn() && isValidId(reminderId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(reminderId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll(['userId', 'title', 'emoji', 'time', 'days', 'enabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'emoji', 'time', 'days', 'enabled', 'createdAt', 'updatedAt']) &&
+                       isValidReminder(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(reminderId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidReminder(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'emoji', 'time', 'days', 'enabled', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(reminderId) && request.auth.uid == userId;
+    }
+  }
+}

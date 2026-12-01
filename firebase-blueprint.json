@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "BellioSettings": {
+      "title": "BellioSettings",
+      "description": "User-scoped Bellio timetable, bell schedule, subjects, theme, and language configuration.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "lang": {
+          "type": "string",
+          "enum": ["uk", "en"],
+          "description": "Active UI and widget localization code."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["orange", "forest"],
+          "description": "Active theme identifier."
+        },
+        "bells": {
+          "type": "array",
+          "description": "Ordered list of bell period objects {start, end} in HH:mm format."
+        },
+        "subjects": {
+          "type": "object",
+          "description": "Map of subject name to emoji string."
+        },
+        "slots": {
+          "type": "array",
+          "description": "List of lesson slot objects {dayIndex, periodIndex, subject, room}."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "lang", "theme", "bells", "subjects", "slots", "createdAt", "updatedAt"]
+    },
+    "BellioReminder": {
+      "title": "BellioReminder",
+      "description": "User-scoped scheduled daily reminder (e.g., bus arrival, cafeteria).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Reminder title."
+        },
+        "emoji": {
+          "type": "string",
+          "description": "Display emoji for notification and card."
+        },
+        "time": {
+          "type": "string",
+          "description": "24-hour HH:mm trigger time."
+        },
+        "days": {
+          "type": "array",
+          "description": "Active days of week (0=Sunday .. 6=Saturday)."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the reminder notification is active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "emoji", "time", "days", "enabled", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BellioSettings" },
+      "description": "Stores the user's Bellio schedule, bells, subject emojis, theme, and language."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/BellioReminder" },
+      "description": "Stores the user's recurring daily Bellio reminders."
+    }
+  }
+}

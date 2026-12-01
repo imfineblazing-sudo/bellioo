@@ -1,0 +1,6 @@
+{
+  "name": "Bellio",
+  "description": "School schedule, live lesson countdowns, themed widgets, and daily bell reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
